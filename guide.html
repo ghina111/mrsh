@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تسجيل دخول / بحث عن طالب</title>
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root { --main-purple: #7e3ff2; --bg-color: #f8f9fa; --gray-btn: #6c757d; }
+body { font-family: 'Almarai', sans-serif; background-color: var(--bg-color); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+.container { width: 90%; max-width: 500px; background: white; padding: 30px 25px; border-radius: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); text-align: right; }
+h1 { text-align: center; color: var(--main-purple); font-size: 2rem; margin-bottom: 25px; }
+.input-group { margin-bottom: 15px; display: flex; flex-direction: column; gap: 10px; }
+input[type="text"], input[type="password"] { width: 100%; padding: 18px; font-size: 1.1rem; border: 2px solid #eee; border-radius: 15px; outline: none; text-align: right; box-sizing: border-box; }
+button { cursor: pointer; border: none; border-radius: 20px; padding: 18px; font-size: 1.4rem; font-weight: 800; margin-top: 15px; width: 100%; background: var(--main-purple); color: white; }
+.search-input-wrapper { position: relative; width: 100%; margin-bottom: 15px; }
+.search-input-wrapper i { position: absolute; right: 20px; top: 20px; font-size: 1.2rem; color: #aaa; }
+.result-card { background: white; padding: 25px; border-radius: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); margin-top: 20px; display: none; }
+.card-title { font-size: 1.6rem; font-weight: 800; color: #333; text-align: center; margin-bottom: 25px; border-bottom: 2px solid #f1f1f1; padding-bottom: 10px; display: block; }
+.info-row { margin-bottom: 15px; font-size: 1.1rem; }
+.info-label { font-weight: 800; color: #333; }
+.info-value { color: #777; }
+.card-actions { display: flex; gap: 10px; margin-top: 25px; }
+.btn-edit { flex: 1; background: var(--main-purple); color: white; border: none; padding: 15px; border-radius: 12px; font-size: 1.2rem; font-weight: 800; cursor: pointer; }
+.btn-close { flex: 1; background: var(--gray-btn); color: white; border: none; padding: 15px; border-radius: 12px; font-size: 1.2rem; font-weight: 800; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<!-- شاشة تسجيل الدخول -->
+<div class="container" id="loginScreen">
+    <h1>تسجيل الدخول</h1>
+    <div class="input-group">
+        <input type="text" id="username" placeholder="اسم المستخدم">
+    </div>
+    <div class="input-group">
+        <input type="password" id="password" placeholder="كلمة المرور">
+    </div>
+    <button onclick="login()">تسجيل الدخول</button>
+</div>
+
+<!-- شاشة البحث عن الطالب -->
+<div class="container" id="searchScreen" style="display:none;">
+    <h1>بحث عن طالب</h1>
+    <div class="search-input-wrapper">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="ابحث برقم الهوية أو اسم الطالب">
+    </div>
+    <button onclick="doSearch()">بدء البحث</button>
+
+    <div id="resultCard" class="result-card">
+        <span class="card-title">تفاصيل الطالب</span>
+        <div class="info-row"><span class="info-label">الاسم:</span> <span id="resName" class="info-value"></span></div>
+        <div class="info-row"><span class="info-label">رقم الهوية:</span> <span id="resId" class="info-value"></span></div>
+        <div class="info-row"><span class="info-label">الحالة الصحية:</span> <span id="resHealth" class="info-value"></span></div>
+        <div class="info-row"><span class="info-label">الحالة العائلية:</span> <span id="resFamily" class="info-value"></span></div>
+        <div class="info-row"><span class="info-label">الملاحظات:</span> <span id="resNotes" class="info-value"></span></div>
+        <div class="card-actions">
+            <button class="btn-edit" onclick="goToEdit()">تعديل</button>
+            <button class="btn-close" onclick="closeCard()">إغلاق</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// تسجيل الدخول: أي اسم وكلمة مرور مقبول
+function login() {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('searchScreen').style.display = 'block';
+}
+
+// البحث عن الطالب
+function doSearch() {
+    const val = document.getElementById('searchInput').value.trim();
+    const students = JSON.parse(localStorage.getItem('students')) || [];
+    const student = students.find(s => s.id === val || s.name === val || s.name.includes(val));
+    const card = document.getElementById('resultCard');
+
+    if(student) {
+        card.style.display = 'block';
+        document.getElementById('resName').innerText = student.name;
+        document.getElementById('resId').innerText = student.id;
+        document.getElementById('resHealth').innerText = student.health || "لا يوجد";
+        document.getElementById('resFamily').innerText = student.family || "لا يوجد";
+        document.getElementById('resNotes').innerText = student.notes || "لا يوجد";
+    } else {
+        alert("لم يتم العثور على طالب");
+    }
+}
+
+function goToEdit() {
+    const id = document.getElementById('resId').innerText;
+    window.location.href = 'student.html?editId=' + id;
+}
+
+function closeCard() {
+    document.getElementById('resultCard').style.display = 'none';
+}
+</script>
+
+</body>
+</html>
